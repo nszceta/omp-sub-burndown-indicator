@@ -1,9 +1,24 @@
 import type { UsageLimit, UsageResponse } from "@oh-my-pi/pi-ai";
-import { AuthBrokerClient, AuthBrokerError } from "@oh-my-pi/pi-ai/auth-broker";
+import type { AuthBrokerClient } from "@oh-my-pi/pi-ai/auth-broker";
+import * as authBroker from "@oh-my-pi/pi-ai/auth-broker";
 import type { BurndownConfig } from "../config.ts";
 import { normalizeUsageReports } from "../domain/normalize.ts";
 import type { LimitObservation, SourceDiagnostic, SubscriptionSnapshot } from "../domain/types.ts";
 import { UsageSourceError } from "./source.ts";
+
+/**
+ * OMP hosts change the `@oh-my-pi/pi-ai/auth-broker` surface between releases
+ * (the bundled OMP 19.4 module no longer exports `AuthBrokerError`). Named
+ * imports of a missing export fail module linking and take the whole extension
+ * down, so the client class is looked up on the namespace and the broker source
+ * stays disabled when the running host does not export it. Broker errors are
+ * classified by their `status` field rather than by class identity.
+ */
+const hostAuthBroker: Readonly<Record<string, unknown>> = authBroker;
+const HostAuthBrokerClient =
+  typeof hostAuthBroker.AuthBrokerClient === "function"
+    ? (hostAuthBroker.AuthBrokerClient as typeof AuthBrokerClient)
+    : undefined;
 
 export interface OmpBrokerClient {
   fetchUsage(options?: {
@@ -36,7 +51,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function statusOf(error: unknown): number | undefined {
-  if (error instanceof AuthBrokerError) return error.status;
   if (!isRecord(error)) return undefined;
   return typeof error.status === "number" ? error.status : undefined;
 }
@@ -113,18 +127,18 @@ export class OmpBrokerUsageSource {
     this.#timeoutMs = options.timeoutMs ?? candidate.timeoutMs ?? 15_000;
     this.#staleAfterMs = options.staleAfterMs ?? candidate.staleAfterMs ?? 1_800_000;
     this.#now = options.now ?? candidate.now ?? (() => Date.now());
-    this.#enabled = Boolean(broker || options.client || candidate.client);
     this.#client =
       options.client ??
       candidate.client ??
-      (broker
-        ? new AuthBrokerClient({
+      (broker && HostAuthBrokerClient
+        ? new HostAuthBrokerClient({
             url: broker.url,
             token: broker.token,
             timeoutMs: this.#timeoutMs + 100,
             maxRetries: 0,
           })
         : undefined);
+    this.#enabled = this.#client !== undefined;
   }
 
   refresh(signal: AbortSignal): Promise<SubscriptionSnapshot[]> {
