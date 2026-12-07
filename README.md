@@ -187,7 +187,7 @@ rewriting it:
 | --- | ---: | --- |
 | `OMP_SUB_BURNDOWN_DENSITY` | `dense` | `dense` or `text` |
 | `OMP_SUB_BURNDOWN_WINDOW_VIEW` | `five_hour` | `five_hour`, `week`, `month`, or `all` |
-| `OMP_SUB_BURNDOWN_LAYOUT` | `fit` | `fit` or `wrap` |
+| `OMP_SUB_BURNDOWN_LAYOUT` | `wrap` | `wrap` or `fit` |
 | `OMP_SUB_BURNDOWN_ACCOUNT_LABELS` | `full` | `full`, `masked`, or `provider-only` |
 | `OMP_SUB_BURNDOWN_EXHAUSTED_DISPLAY` | `status` | `status` or `reset` |
 | `OMP_SUB_BURNDOWN_EXHAUSTED_LABEL` | `full` | `full` or `symbol` |
@@ -234,11 +234,13 @@ account identifier entirely. `exhaustedDisplay: reset` omits remaining quota, an
 (`5h` / `Wk` / `Mo` / real duration tags) stay on every width tier, including the
 minimal form, so dual-window accounts remain distinguishable under pressure.
 
-The default `fit` layout keeps every subscription on one indicator line, degrading
-pace signals and dropping `% left` and reset details when width runs out. The `wrap`
-layout keeps full details and moves whole segments to subsequent indicator lines.
-**Multi-window views (`/burndown view all`) are much more readable with `wrap`**,
-because `fit` will still crush detail to pack more segments onto each line.
+The default `wrap` layout keeps every segment's full detail and moves whole segments
+to subsequent indicator lines when width runs out; a segment sheds detail only when
+its full form is wider than an entire line. The `fit` layout instead packs as many
+segments onto each line as it can, degrading pace signals and dropping `% left` and
+reset details first, and starts a new line only when even the minimal forms no longer
+fit. **Multi-window views (`/burndown view all`) are much more readable with `wrap`**,
+because `fit` crushes detail to pack more segments onto each line.
 
 
 ## Symbols and ordering

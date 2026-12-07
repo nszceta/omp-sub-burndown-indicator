@@ -3,6 +3,8 @@ import { isWindowViewMode, type WindowViewMode } from "./domain/window-class.ts"
 export type SymbolMode = "auto" | "unicode" | "ascii";
 export type DensityMode = "dense" | "text";
 export type LayoutMode = "fit" | "wrap";
+/** Whole segments break onto further lines with full detail; `fit` is the opt-in that sheds detail first. */
+export const DEFAULT_LAYOUT: LayoutMode = "wrap";
 export type AccountLabelsMode = "full" | "masked" | "provider-only";
 export type ExhaustedDisplayMode = "status" | "reset";
 export type ExhaustedLabelMode = "full" | "symbol";
@@ -54,7 +56,7 @@ function layoutValue(
   pluginSettings: Readonly<Record<string, unknown>>,
 ): LayoutMode {
   const configured = settingOrEnv(env, pluginSettings, "OMP_SUB_BURNDOWN_LAYOUT", "layout");
-  if (configured === undefined) return "fit";
+  if (configured === undefined) return DEFAULT_LAYOUT;
   if (configured !== "fit" && configured !== "wrap") {
     throw new Error("layout must be fit or wrap");
   }

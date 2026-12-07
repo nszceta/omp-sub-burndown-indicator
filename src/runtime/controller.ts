@@ -1,7 +1,7 @@
 import { type ProviderResponseMetadata, resolveUsedFraction } from "@oh-my-pi/pi-ai";
 import type { ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { isProviderEnabled } from "@oh-my-pi/pi-coding-agent/capability";
-import { type BurndownConfig, readConfig, redact } from "../config.ts";
+import { type BurndownConfig, DEFAULT_LAYOUT, readConfig, redact } from "../config.ts";
 import { computeBurndownSegments } from "../domain/burndown.ts";
 import type {
   BurndownSegment,
@@ -395,7 +395,7 @@ export class IndicatorController {
             this.#component = new BurndownRowComponent(theme as never, {
               symbols: this.#config?.symbols ?? "auto",
               density: this.#config?.density ?? "dense",
-              layout: this.#config?.layout ?? "fit",
+              layout: this.#config?.layout ?? DEFAULT_LAYOUT,
               accountLabels: this.#config?.accountLabels ?? "full",
               exhaustedDisplay: this.#config?.exhaustedDisplay ?? "status",
               exhaustedLabel: this.#config?.exhaustedLabel ?? "full",

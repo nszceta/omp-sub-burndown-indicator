@@ -492,7 +492,7 @@ describe("burndown row", () => {
       }),
     ];
     const width = 100;
-    const fit = renderBurndownRow(values, width, { now, theme: identityTheme });
+    const fit = renderBurndownRow(values, width, { now, theme: identityTheme, layout: "fit" });
     expect(fit).toHaveLength(1);
     expect(fit.join(" ")).not.toContain("50% left");
 
@@ -508,6 +508,7 @@ describe("burndown row", () => {
     expect(all).toContain("Delta");
     expect(all).toContain("50% left");
     expect(all.indexOf("Alpha")).toBeLessThan(all.indexOf("Delta"));
+    expect(renderBurndownRow(values, width, { now, theme: identityTheme })).toEqual(wrapped);
   });
 
   test("wrap layout matches fit layout when every full form fits one line", () => {
@@ -517,7 +518,7 @@ describe("burndown row", () => {
     ];
     const options = { now, theme: identityTheme } as const;
     expect(renderBurndownRow(values, 200, { ...options, layout: "wrap" })).toEqual(
-      renderBurndownRow(values, 200, options),
+      renderBurndownRow(values, 200, { ...options, layout: "fit" }),
     );
   });
 
@@ -547,7 +548,7 @@ describe("burndown row", () => {
       windowLabel: "Wk",
       usedFraction: 0.5,
     });
-    const fit = new BurndownRowComponent(identityTheme, { now, density: "text" });
+    const fit = new BurndownRowComponent(identityTheme, { now, density: "text", layout: "fit" });
     fit.setSegments([codex, go]);
     const node = fit.describe();
     expect(node.c?.map((child) => child.k)).toEqual(["row", "spacer"]);

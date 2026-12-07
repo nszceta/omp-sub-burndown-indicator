@@ -1,9 +1,10 @@
-import type {
-  AccountLabelsMode,
-  DensityMode,
-  ExhaustedDisplayMode,
-  ExhaustedLabelMode,
-  LayoutMode,
+import {
+  type AccountLabelsMode,
+  DEFAULT_LAYOUT,
+  type DensityMode,
+  type ExhaustedDisplayMode,
+  type ExhaustedLabelMode,
+  type LayoutMode,
 } from "../config";
 import type { BurndownSegment, SegmentState } from "../domain/types";
 import { buildStableLabels, labelFor, providerLabelFor, type StableLabels } from "./labels";
@@ -444,7 +445,7 @@ export function renderBurndownRow(
   }));
   const renderable = forms.filter((form) => visibleWidth(form.minimal) <= budget);
   const lines =
-    options.layout === "wrap"
+    (options.layout ?? DEFAULT_LAYOUT) === "wrap"
       ? packForms(renderable, budget, separator)
       : fitForms(renderable, budget, separator);
   return lines.length > 0 ? lines : EMPTY_ROWS;
@@ -475,7 +476,7 @@ export function describeBurndownRow(
   options: Omit<BurndownRenderOptions, "theme"> = {},
 ): BurndownNativeNode {
   if (segments.length === 0) return HIDDEN_NODE;
-  const full = options.layout === "wrap";
+  const full = (options.layout ?? DEFAULT_LAYOUT) === "wrap";
   const children = segmentParts(segments, options).map(({ key, parts }) => {
     const shown = full ? parts.full : parts.compact;
     const spans = shown.map((part) => (part.color ? { t: part.t, s: part.color } : { t: part.t }));
